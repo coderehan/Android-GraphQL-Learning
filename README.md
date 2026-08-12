@@ -712,3 +712,28 @@ Jetpack Compose UI
 ```
 
 The important goal is not just to make the API call work, but to understand **what Apollo generates, how `ApolloClient` works, how the generated query classes are used, and how GraphQL fits into Android Clean Architecture.**
+
+# GraphQL vs REST
+
+A quick comparison of GraphQL (Apollo) against the REST approach (Retrofit) most Android devs are used to.
+
+## Core Differences
+
+| Aspect | REST (Retrofit) | GraphQL (Apollo) |
+|---|---|---|
+| **What you ask for** | Server decides the response shape — you get everything the endpoint returns | You decide the exact fields you want in the query itself |
+| **Over-fetching** | Common — e.g. `/countries` might return 20 fields when you need 3 | Doesn't happen — query only lists the fields you need |
+| **Under-fetching** | Common — often need 2-3 calls (e.g. continent, then countries) to assemble one screen | One query can fetch nested/related data in a single round trip |
+| **Number of endpoints** | Many endpoints — one per resource (`/continents`, `/countries`, `/country/{id}`) | One endpoint — everything goes through it, the query decides what happens |
+| **Versioning** | Often needs `/v1/`, `/v2/` as responses evolve | Usually no versioning — add new fields/types without breaking old queries |
+| **Request definition** | URL + query params + method (GET/POST/etc.) | A `.graphql` query file — strongly typed, schema-validated |
+| **Response typing (Android)** | You write your own data classes, hope they match the JSON | Apollo **generates** Kotlin classes directly from your query + schema — compile-time safety |
+| **Schema/contract** | Usually documented separately (Swagger/OpenAPI), can drift from reality | Schema is enforced by the server itself — you literally can't query a field that doesn't exist |
+| **Caching** | HTTP caching (easy, works with URLs out of the box) | Needs its own cache strategy (Apollo has normalized caching, but it's more setup) |
+| **Errors** | HTTP status codes (404, 500, etc.) | Almost always `200 OK`, with an `errors` array inside the JSON body |
+| **Learning curve** | Simple, widely understood, minimal tooling | Extra concepts: schema, resolvers, query language, codegen step |
+| **Best fit** | Simple CRUD apps, small teams, when endpoints map cleanly to resources | Apps with complex/nested data, multiple client screens needing different slices of the same data, mobile (bandwidth matters) |
+
+## Interview Line
+
+> REST gives you a fixed response per endpoint, so you often over-fetch or need multiple calls to build one screen. GraphQL flips that — the client defines the shape of the response in the query itself, so you get exactly the fields you need in one round trip, and with Apollo, that query even generates type-safe Kotlin models at compile time.
