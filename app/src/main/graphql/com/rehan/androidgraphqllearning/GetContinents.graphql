@@ -1,0 +1,91 @@
+# ------------------------------------------------------------
+# GraphQL Query - Apollo generates Kotlin models from .graphql files under src/main/graphql/.
+# src/main/graphql/com/rehan/androidgraphqllearning/GetContinents.graphql
+# ------------------------------------------------------------
+
+#
+# "query" indicates that this is a READ operation.
+#
+# ContinentFetching is the name of this operation.
+# The operation name is useful for:
+# - Debugging
+# - Logging
+# - Monitoring
+# - Identifying the operation on the server
+#
+# The operation name is NOT the API endpoint name.
+#
+# ------------------------------------------------------------
+
+query GetContinents {
+
+    # --------------------------------------------------------
+    # "continents" is a field available under the root Query type.
+    #
+    # Our downloaded schema.sdl contains:
+    #
+    # type Query {
+    #     continents(
+    #         filter: ContinentFilterInput = {}
+    #     ): [Continent!]!
+    # }
+    #
+    # So the GraphQL server provides a "continents" field
+    # that returns a list of Continent objects.
+    #
+    # --------------------------------------------------------
+
+    continents {
+
+        # ----------------------------------------------------
+        # We are asking GraphQL to return only these fields
+        # from every Continent object.
+        #
+        # The schema defines:
+        #
+        # type Continent {
+        #     code: ID!
+        #     countries: [Country!]!
+        #     name: String!
+        # }
+        #
+        # Therefore "code" and "name" are valid fields.
+        #
+        # ----------------------------------------------------
+
+        code,
+        name
+    }
+}
+
+# ------------------------------------------------------------
+# Expected response:
+#
+# {
+#   "data": {
+#     "continents": [
+#       {
+#         "code": "AF",
+#         "name": "Africa"
+#       },
+#       {
+#         "code": "AN",
+#         "name": "Antarctica"
+#       }
+#     ]
+#   }
+# }
+#
+# Notice that GraphQL returns exactly the fields we requested:
+#
+#     code
+#     name
+#
+# If we don't request "countries", the server doesn't return
+# "countries".
+#
+# This is one of the fundamental ideas of GraphQL:
+#
+#       CLIENT DEFINES THE SHAPE OF THE RESPONSE
+#
+# ------------------------------------------------------------
