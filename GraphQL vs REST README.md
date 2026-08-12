@@ -1,90 +1,105 @@
-🚀 GraphQL + Apollo in Android
+# 🚀 GraphQL + Apollo in Android
 
-A simple guide to understand how GraphQL works with Apollo Kotlin in an Android application and how it compares with a traditional REST API architecture.
+> A simple guide to understanding how GraphQL works with Apollo Kotlin in an Android app — and how it compares to the REST architecture you already know.
 
 ---
 
-🧠 The Big Picture
+## 🧠 The Big Picture
 
 If you already know how to build Android apps with REST APIs, GraphQL will feel very familiar.
 
-The biggest difference is:
-
-«GraphQL changes how we define and fetch data. The rest of our Android architecture can remain almost the same.»
+> **GraphQL changes how we define and fetch data. The rest of our Android architecture stays almost the same.**
 
 ---
 
-🔵 REST vs 🟣 GraphQL
+## 🔵 REST vs 🟣 GraphQL
 
-REST
+<table>
+<tr>
+<td valign="top" width="50%">
 
-┌──────────────┐
-│   REST API   │
-└──────┬───────┘
-       ↓
-   Retrofit
-       ↓
-   DTO Model
-       ↓
-    Mapper
-       ↓
- Domain Model
-       ↓
-  Repository
-       ↓
-   ViewModel
-       ↓
-   Compose UI
+### 🔵 REST
 
-With REST, we usually create the API response DTOs ourselves.
+```
+REST API
+   │
+   ▼
+Retrofit
+   │
+   ▼
+DTO Model
+   │
+   ▼
+Mapper
+   │
+   ▼
+Domain Model
+   │
+   ▼
+Repository
+   │
+   ▼
+ViewModel
+   │
+   ▼
+Compose UI
+```
 
-Example:
+With REST, **we create the DTOs ourselves**:
 
+```kotlin
 data class CountryDto(
     val code: String,
     val name: String
 )
+```
 
----
+</td>
+<td valign="top" width="50%">
 
-GraphQL + Apollo
+### 🟣 GraphQL + Apollo
 
-┌─────────────────┐
-│  GraphQL Server │
-└────────┬────────┘
-         ↓
-    schema.sdl
-         +
-  .graphql query
-         ↓
-      Apollo
-         ↓
+```
+GraphQL Server
+   │
+   ▼
+schema.sdl + .graphql query
+   │
+   ▼
+Apollo
+   │
+   ▼
 Generated Kotlin Models
-         ↓
-       Mapper
-         ↓
-   Domain Model
-         ↓
-    Repository
-         ↓
-     ViewModel
-         ↓
-     Compose UI
+   │
+   ▼
+Mapper
+   │
+   ▼
+Domain Model
+   │
+   ▼
+Repository
+   │
+   ▼
+ViewModel
+   │
+   ▼
+Compose UI
+```
 
-The important difference is:
+With GraphQL, **Apollo generates the response models for us** — no manual DTOs.
 
-«Apollo generates the GraphQL response models for us.»
-
-We don't normally create separate DTO classes for every GraphQL response manually.
+</td>
+</tr>
+</table>
 
 ---
 
-📄 What is "schema.sdl"?
+## 📄 What is `schema.sdl`?
 
-"schema.sdl" describes what the GraphQL server supports.
+`schema.sdl` describes **what the GraphQL server supports**.
 
-For example:
-
+```graphql
 type Query {
     continents: [Continent!]!
 }
@@ -93,311 +108,227 @@ type Continent {
     code: ID!
     name: String!
 }
+```
 
 This tells Apollo:
 
+```
 The server has
-        ↓
-Query
-        ↓
-continents
-        ↓
+      │
+      ▼
+   Query
+      │
+      ▼
+ continents
+      │
+      ▼
 returns a list of Continent
-        ↓
-Continent has
-    ├── code
-    └── name
+      │
+      ▼
+Continent has → code, name
+```
 
-We normally obtain this schema from the server using GraphQL introspection.
+📌 We normally get this file from the server via **GraphQL introspection**.
 
 ---
 
-📄 What is a ".graphql" file?
+## 📄 What is a `.graphql` file?
 
-A ".graphql" file contains our GraphQL operation/query definition.
+A `.graphql` file contains **our own query definition** — what data *we* want.
 
-Example:
-
+```graphql
 query ContinentFetching {
     continents {
         code
         name
     }
 }
+```
 
-Think of it as:
+> Think of it as: *"This is the data I want from the server."*
 
-«"This is the data I want from the GraphQL server."»
-
-It is not a Kotlin data class.
-
----
-
-⚙️ What Does Apollo Do?
-
-Apollo takes:
-
-schema.sdl
-     +
-continents.graphql
-     ↓
-   Apollo
-     ↓
-Generated Kotlin classes
-
-So:
-
-"schema.sdl"
-
-tells Apollo:
-
-«What can the server provide?»
-
-".graphql"
-
-tells Apollo:
-
-«What does our application want?»
-
-Apollo
-
-generates:
-
-«Kotlin classes representing the GraphQL operation and response.»
+⚠️ It is **not** a Kotlin data class.
 
 ---
 
-🏗️ Clean Architecture
+## ⚙️ What Does Apollo Actually Do?
 
-If we are following Clean Architecture, we keep Apollo-specific classes inside the data layer.
+```
+   schema.sdl              continents.graphql
+"what server offers"      "what app wants"
+        │                         │
+        └────────────┬────────────┘
+                      ▼
+                   Apollo
+                      ▼
+        Generated Kotlin classes
+```
 
-                 DATA LAYER
-┌───────────────────────────────────┐
-│                                   │
-│       Apollo GraphQL               │
-│              ↓                    │
-│     Generated Apollo Models       │
-│              ↓                    │
-│           Mapper                  │
-│              ↓                    │
-└──────────────┬────────────────────┘
-               ↓
-          DOMAIN LAYER
-┌───────────────────────────────────┐
-│                                   │
-│         Domain Models             │
-│              ↓                    │
-│          Repository               │
-│              ↓                    │
-│           UseCase                 │
-│                                   │
-└──────────────┬────────────────────┘
-               ↓
-       PRESENTATION LAYER
-┌───────────────────────────────────┐
-│                                   │
-│          ViewModel                │
-│              ↓                    │
-│         Compose UI                │
-│                                   │
-└───────────────────────────────────┘
+| File | Answers |
+|---|---|
+| `schema.sdl` | *What can the server provide?* |
+| `.graphql` | *What does our app want?* |
+| Apollo (codegen) | Generates **type-safe Kotlin classes** for the query + response |
 
 ---
 
-🔄 Why Do We Need a Mapper?
+## 🏗️ Clean Architecture Placement
 
-Apollo generates its own models.
+Apollo-specific code stays **inside the data layer only** — domain and presentation never know it exists.
 
-For example, conceptually:
+```
+┌─────────────────────── DATA LAYER ───────────────────────┐
+│                                                            │
+│   Apollo GraphQL  →  Generated Apollo Models  →  Mapper   │
+│                                                            │
+└──────────────────────────────┬─────────────────────────────┘
+                                ▼
+┌────────────────────── DOMAIN LAYER ───────────────────────┐
+│                                                            │
+│         Domain Models  →  Repository  →  UseCase           │
+│                                                            │
+└──────────────────────────────┬─────────────────────────────┘
+                                ▼
+┌───────────────────── PRESENTATION LAYER ──────────────────┐
+│                                                            │
+│              ViewModel  →  Compose UI                      │
+│                                                            │
+└────────────────────────────────────────────────────────────┘
+```
 
-Apollo Continent
+---
 
-We don't want Apollo-specific types spreading throughout the application.
+## 🔄 Why Do We Need a Mapper?
 
-So we convert:
+Apollo generates its **own** models — we don't want that type spreading through the whole app.
 
-Apollo Model
-      ↓
-    Mapper
-      ↓
-Domain Model
+```
+Apollo Model  →  Mapper  →  Domain Model
+```
 
-Example domain model:
-
+```kotlin
 data class Continent(
     val code: String,
     val name: String
 )
+```
 
-The domain layer now doesn't care whether the data came from:
+✅ With this in place, the domain layer doesn't care whether data came from:
 
-- GraphQL
-- REST
-- Room
-- Firebase
-- Mock data
+`GraphQL`  •  `REST`  •  `Room`  •  `Firebase`  •  `Mock data`
 
-It only knows about:
-
-Continent
+It only knows about `Continent`.
 
 ---
 
-🧩 Small Learning App
+## 🧩 Small Learning App — Simplified Flow
 
-For a very small application with only 1–2 screens, we can simplify the architecture.
+For a tiny 1–2 screen app, it's fine to skip the mapper and use Apollo's generated model directly in the ViewModel:
 
-GraphQL
-   ↓
-Apollo
-   ↓
-Repository
-   ↓
-ViewModel
-   ↓
-Compose UI
+```
+GraphQL → Apollo → Repository → ViewModel → Compose UI
+```
 
-We can directly use Apollo-generated models in the ViewModel.
-
-This is perfectly reasonable when the goal is:
-
-«Learn GraphQL + Apollo without introducing unnecessary boilerplate.»
+> ✅ Perfectly reasonable when the goal is: **"Learn GraphQL + Apollo without extra boilerplate."**
 
 ---
 
-🏢 Production Application
+## 🏢 Production App — Full Flow
 
-For a larger production application, we usually want stronger separation:
+A real production app wants stronger separation:
 
-GraphQL Server
-      ↓
-Apollo Client
-      ↓
-Apollo Models
-      ↓
-    Mapper
-      ↓
-Domain Models
-      ↓
- Repository
-      ↓
-  UseCase
-      ↓
- ViewModel
-      ↓
- Compose UI
+```
+GraphQL Server → Apollo Client → Apollo Models → Mapper
+     → Domain Models → Repository → UseCase → ViewModel → Compose UI
+```
 
-The main principle is:
-
-«Apollo belongs to the data layer.»
-
-The domain and presentation layers should ideally not know that Apollo is being used.
+> 📌 **Principle:** Apollo belongs to the data layer. Domain and presentation should never know Apollo exists.
 
 ---
 
-🔥 What Actually Changes When Moving From REST to GraphQL?
+## 🔥 What Actually Changes: REST → GraphQL?
 
-Most Android concepts remain the same.
+Most Android concepts **stay exactly the same**.
 
-Android Concept| REST| GraphQL
-Compose| ✅| ✅
-ViewModel| ✅| ✅
-Repository| ✅| ✅
-UseCase| ✅| ✅
-Hilt| ✅| ✅
-Coroutines| ✅| ✅
-StateFlow| ✅| ✅
-Clean Architecture| ✅| ✅
-Mapper| ✅| ✅
-Domain Models| ✅| ✅
-Networking library| Retrofit| Apollo
-API definition| REST endpoint| ".graphql" operation
-Response models| Usually manual DTOs| Apollo generated models
-Schema| Usually API documentation| "schema.sdl"
-
----
-
-🧠 The 4 Things to Remember
-
-1️⃣ "schema.sdl"
-
-What can the server provide?
+| Android Concept | REST | GraphQL |
+|---|:---:|:---:|
+| Compose | ✅ | ✅ |
+| ViewModel | ✅ | ✅ |
+| Repository | ✅ | ✅ |
+| UseCase | ✅ | ✅ |
+| Hilt | ✅ | ✅ |
+| Coroutines | ✅ | ✅ |
+| StateFlow | ✅ | ✅ |
+| Clean Architecture | ✅ | ✅ |
+| Mapper | ✅ | ✅ |
+| Domain Models | ✅ | ✅ |
+| **Networking library** | Retrofit | Apollo |
+| **API definition** | REST endpoint | `.graphql` operation |
+| **Response models** | Manual DTOs | Apollo-generated models |
+| **Schema** | API docs (Swagger etc.) | `schema.sdl` |
 
 ---
 
-2️⃣ ".graphql"
+## 🧠 The 4 Things to Remember
 
-What data does my application want?
+**1️⃣ `schema.sdl`**
+→ *What can the server provide?*
 
-Example:
-
+**2️⃣ `.graphql`**
+→ *What data does my app want?*
+```graphql
 query ContinentFetching {
-    continents {
-        code
-        name
-    }
+    continents { code name }
 }
+```
+
+**3️⃣ Apollo Generated Models**
+```
+schema.sdl + .graphql → Apollo → Generated Kotlin classes
+```
+We never hand-write these response DTOs ourselves.
+
+**4️⃣ Mapper**
+```
+Apollo Model → Mapper → Domain Model
+```
+Keeps Apollo confined to the data layer.
 
 ---
 
-3️⃣ Apollo Generated Models
+## 🎯 Final Mental Model
 
-schema.sdl + .graphql
-          ↓
-       Apollo
-          ↓
-Generated Kotlin classes
-
-We don't normally create these GraphQL response DTOs ourselves.
+```
+                    GRAPHQL SERVER
+                          │
+                          │ Introspection
+                          ▼
+                     schema.sdl
+                          │
+              ┌───────────┴───────────┐
+              ▼                       ▼
+      What server supports     What app wants
+                              (.graphql)
+              └───────────┬───────────┘
+                          ▼
+                       APOLLO
+                          ▼
+              Generated Kotlin Models
+                          ▼
+                       Mapper
+                          ▼
+                    Domain Model
+                          ▼
+                     Repository
+                          ▼
+                     ViewModel
+                          ▼
+                    Compose UI
+```
 
 ---
 
-4️⃣ Mapper
+### ⭐ One-Line Summary
 
-Apollo Model
-     ↓
-   Mapper
-     ↓
-Domain Model
-
-This keeps Apollo-specific implementation inside the data layer.
-
----
-
-🎯 Final Mental Model
-
-If you remember only one diagram, remember this:
-
-                 GRAPHQL SERVER
-                       │
-                       │ Introspection
-                       ↓
-                   schema.sdl
-                       │
-                       │
-             ┌─────────┴─────────┐
-             │                   │
-             ↓                   ↓
-        What server         What app wants
-         supports              .graphql
-             │                   │
-             └─────────┬─────────┘
-                       ↓
-                    APOLLO
-                       ↓
-             Generated Kotlin
-                  Models
-                       ↓
-                    Mapper
-                       ↓
-                Domain Model
-                       ↓
-                 Repository
-                       ↓
-                  ViewModel
-                       ↓
-                 Compose UI
-
-⭐ One-Line Summary
-
-«".graphql" defines the query → "schema.sdl" defines what the server supports → Apollo generates Kotlin models → Mapper converts them to domain models → the rest of the Android architecture works almost the same as REST.»
+> **`.graphql`** defines the query → **`schema.sdl`** defines what the server supports → **Apollo** generates Kotlin models → **Mapper** converts them to domain models → the rest of the Android architecture works almost the same as REST.
+> 
